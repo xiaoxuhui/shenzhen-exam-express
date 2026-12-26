@@ -3,6 +3,7 @@
 # After the atomic push of main, gh-pages and the tag, run with -Publish.
 param(
     [switch] $Publish,
+    [switch] $VerifyPackageOnly,
     [string] $Jdk = $env:JAVA_HOME,
     [string] $Sdk = $env:ANDROID_HOME
 )
@@ -92,6 +93,10 @@ try {
         } finally { $stream.Dispose() }
     } finally { $zip.Dispose() }
     if ((Get-FileHash $apk).Hash -ne $digest) { throw 'Package changed during verification' }
+    if ($VerifyPackageOnly) {
+        if ($Publish) { throw 'Verification and publication are separate modes' }
+        return $digest
+    }
     $ready = Test-ExamReleaseRefs
     if ($Publish -and !$ready) { throw 'Verify clean main, publish tree and pushed version tag first' }
     $credential = @("protocol=https","host=github.com","") | git -c credential.helper= -c credential.helper=wincred credential fill

@@ -14,7 +14,11 @@ if(!($remote -match "^$oldSource\s+refs/heads/main$") -or !($remote -match "^$ol
 $tracked=git -c core.quotepath=false ls-files
 if($tracked -match '(^\.check|\.android-private|\.p12$|\.key$|\.dpapi$|\.apk$|\.jks$|\.keystore$|\.pem$|\.log$)'){throw 'Unsafe tracked files'}
 
-if(!(Test-Path "release/exam-express-$number.apk")){throw 'No verified package'}
+$apk="release/exam-express-$number.apk"
+$verified=& "$PSScriptRoot/github-release.ps1" -VerifyPackageOnly
+if($verified -notmatch '^[0-9a-f]{64}$'){throw 'No verified package'}
+$apkBlob=git hash-object -w --no-filters $apk
+if((Get-FileHash $apk).Hash -ne $verified){throw 'Package changed while staging'}
 $env:GIT_AUTHOR_NAME='xiaoxuhui'
 $env:GIT_COMMITTER_NAME='xiaoxuhui'
 $env:GIT_AUTHOR_EMAIL='17758060+xiaoxuhui@users.noreply.github.com'
@@ -27,10 +31,11 @@ try{
  $env:GIT_INDEX_FILE=Join-Path $PWD '.check/pages-index'
  git read-tree --empty
  git update-index --add --cacheinfo "100644,$blob,index.html"
+ git update-index --add --cacheinfo "100644,$apkBlob,exam-express.apk"
  $pageTree=git write-tree
 }finally{Remove-Item Env:GIT_INDEX_FILE -ErrorAction SilentlyContinue}
 $page=git commit-tree $pageTree -p $oldPage -m "更新网页 $version"
-if((git ls-tree -r --name-only $page) -cne 'index.html'){throw 'Check Pages content'}
+if((@(git ls-tree -r --name-only $page) -join ',') -cne 'exam-express.apk,index.html'){throw 'Check Pages content'}
 git diff --exit-code main $source
 git log -1 --format='%H %ae %ce' $source
 git ls-tree -r $page
