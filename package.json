@@ -1,0 +1,11 @@
+{
+  "name": "shenzhen-exam-express",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node --test tests/*.test.cjs",
+    "test:browser": "node tests/browser.cjs",
+    "build:android": "npm run build && npm test && pwsh -NoProfile -File android/build.ps1"
+  }
+}

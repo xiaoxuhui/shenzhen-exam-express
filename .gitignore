@@ -1,0 +1,13 @@
+.check/
+*.log
+/.android-private/
+/release/
+/android/build/
+*.keystore
+*.p12
+*.jks
+*.pem
+*.key
+*.dpapi
+*.apk
+*.idsig

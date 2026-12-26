@@ -1,0 +1,72 @@
+{
+  "game": "鹏城英语小记者",
+  "intro": "搭上深圳采风列车，听广播、访乘客、读线索，赶在终点站前为校报写一封英文邀请信！",
+  "levels": [
+    {
+      "title": "听说应答",
+      "tip": "先看问题，带着目标听。听到 but 或 instead，留意后面有没有改动计划。遇到问句，先试着开口回答，再选出符合场景的说法。",
+      "qs": [
+        ["s", "听站内广播。Where should the students meet now?", ["At the ticket office.", "At the bookshop.", "At the south gate.", "At the bus stop."], "书店是原集合点。广播说书店关门了，instead 引出新集合点 ticket office。", "Attention, students. We planned to meet at the bookshop, but it's closed today. Please meet at the ticket office instead."],
+        ["f", "听老师留言。全班最晚应在上午 9 点几分到站？只填两位分钟数。", ["15"], "列车 9 点 30 分发车，要求至少提前 15 分钟到站，所以最晚是 9 点 15 分。", "Our train leaves at nine thirty tomorrow morning. Please get to the station at least fifteen minutes before it leaves."],
+        ["s", "听乘客提问。你已经在帮同学占座，怎样礼貌地说明情况？请先说再选。", ["Sorry, I'm saving this seat for a friend.", "Sure, please take a seat.", "Thanks, but I prefer to stand.", "That's all right. I can carry it."], "乘客问能否坐下。用 Sorry 开头，再用 save a seat for 表明在替朋友占座，既回应请求又说明了原因。", "Excuse me. Is it OK if I sit here?"],
+        ["m", "听采访对象留言。Which TWO things does she ask you to bring?", ["A notebook.", "A bottle of water.", "A camera.", "A map."], "她会带相机，地图可在门口领取。要求你带的是笔记本和水，别漏听 don't forget 后面的物品。", "I'll take my camera, and we can get a map at the gate. Could you bring a notebook for the interview? Oh, and don't forget to bring a bottle of water."],
+        ["o", "听小记者的采访计划，按实际行动的先后排列，再用 first、then、finally 口头复述。", ["Ask the driver two questions.", "Take a photo of the train.", "Send the photo to the editor."], "Before I do that 中的 that 指给列车拍照。主句说要问司机两个问题，这件事发生在拍照之前。拍好照片后，小记者就把照片发给编辑。", "I want to take a photo of the train. Before I do that, I'll ask the driver two questions. As soon as I have the photo, I'll send it to the editor."]
+      ]
+    },
+    {
+      "title": "词形与搭配",
+      "tip": "把空格前后连起来读，先判断需要哪种词，再看搭配。例如 a careful driver 用形容词修饰名词，drive carefully 用副词修饰动作。",
+      "qs": [
+        ["f", "补全采访笔记。The guide spoke ___ (slow) so that we could follow her. 请填 slow 的副词形式，以 -ly 结尾。", ["slowly"], "空格修饰 spoke，说明说话的方式。在 slow 后加 -ly 得 slowly。"],
+        ["s", "At the station, I asked the guide for ___ about the best places to take photos.", ["some advice", "an advice", "a few advices", "many advice"], "advice 作“建议”讲时是不可数名词，可用 some 修饰。表达“一条建议”可以说 a piece of advice。"],
+        ["s", "The trip to Shenzhen Bay was even ___ than I had expected.", ["more exciting", "more excited", "most exciting", "as exciting"], "than 提示用比较级。主语是旅行，表示“令人兴奋”用 exciting，比较级为 more exciting。"],
+        ["m", "哪些句子都能准确表达“我期待再次见到你”？选出两句。", ["I look forward to seeing you again.", "I can't wait to see you again.", "I look forward to see you again.", "I can't wait seeing you again."], "look forward to 中的 to 是介词，后接动词的 -ing 形式。can't wait to do 表示“迫不及待地想做”。"],
+        ["f", "把采访对象的原话补全。My sister taught ___ (she) English by listening to the radio. 表示“自学”，填一个反身代词。", ["herself"], "teach oneself 表示“自学”。主语 My sister 是第三人称单数女性，反身代词用 herself。"]
+      ]
+    },
+    {
+      "title": "时态与语态",
+      "tip": "先看时间，再看主语是执行者还是承受者。例如 The train was cleaned yesterday. 中，列车接受清洗，过去时的被动结构是 was 或 were 加过去分词。",
+      "qs": [
+        ["f", "用括号内动词的一般过去时填空，只填一个单词。Yesterday I ___ (write) my first English report on the train.", ["wrote"], "Yesterday 指向已经结束的过去时间。write 的过去式是 wrote，过去分词才是 written。"],
+        ["s", "I ___ the guide when my phone suddenly rang and I had to pause the interview.", ["was interviewing", "am interviewing", "will interview", "have interviewed"], "电话响起时采访正在进行。描述过去某一时刻正在发生的动作，用 was interviewing。"],
+        ["s", "Ms Li still works here. She ___ at this station since 2020.", ["has worked", "worked", "is working", "will work"], "since 2020 给出起点，still 表明工作持续到现在，用现在完成时。主语 She 对应 has。"],
+        ["m", "对照原句 Volunteers planted these trees last spring. 选出两句语法正确且保留了种树人、对象和时间的改写。", ["These trees were planted by volunteers last spring.", "Last spring, volunteers planted these trees.", "These trees are planted by volunteers every spring.", "These trees were planted last spring."], "可以把时间提前，也可将 trees 作主语并保留 by volunteers。every spring 改变了时间含义，省去 by volunteers 则丢失了种树人。"],
+        ["s", "If the rain ___ before noon tomorrow, we will visit the park in the afternoon.", ["stops", "will stop", "stopped", "stop"], "这里 if 表示“如果”。说到将来的条件，主句用 will visit，条件从句用一般现在时，rain 作主语时用 stops。"]
+      ]
+    },
+    {
+      "title": "语篇衔接",
+      "tip": "做完形填空时，先通读前后句。留意人物的目标和结果，用因果、转折或时间关系检验答案。遇到代词，就把它指向的人或物代回原句读一遍。",
+      "qs": [
+        ["s", "The station was crowded, ___ it was very quiet. Everyone was reading a book. 选出突出反差的连词。", ["but", "so", "because", "or"], "人多通常容易嘈杂，这里却很安静。but 把这两种形成反差的情况连接起来。"],
+        ["s", "Mia put a paper ticket inside her notebook. When the wind blew the ticket away, Ben caught it in the air. What does “it” refer to?", ["The paper ticket.", "The notebook.", "The wind.", "The air."], "前一句交代有两件物品，后一句明确说风吹走了车票。把 the paper ticket 代入 caught it，动作就连贯了。"],
+        ["s", "I wanted to record the interview, but the battery in my phone was dead. Luckily, I had a pen and some paper, so I ___ instead.", ["took notes", "charged my phone", "played the recording", "sent a voice message"], "手机没电了，笔和纸成了解决问题的工具。instead 提示用记笔记替代录音。"],
+        ["o", "把四句排成一段连贯的失物招领故事，从发现物品开始。", ["I found a scarf on an empty seat.", "I took it to the lost and found office.", "There, a girl described the scarf to the clerk.", "After checking her description, the clerk handed it back to her."], "先出现 a scarf，it 才有指代对象。There 承接办公室，her description 又承接女孩的描述。"],
+        ["m", "读短文，选出两句能自然接在末尾、并用具体行动体现节约用纸的句子。Our school paper used too much paper last term. This term we decided to cut down on paper use.", ["We now print on both sides of each sheet.", "We send digital copies to readers who prefer them.", "We print two extra copies for every reader.", "We use a brighter colour for our title."], "双面印刷能减少纸张用量，电子版能替代部分印刷品。额外加印会增加用纸，标题换色也没有说明怎样节纸。"]
+      ]
+    },
+    {
+      "title": "阅读与推断",
+      "tip": "先判断问题问的是细节、原因、写作目的还是主旨。细节题要对照时间和限制条件，推断题要找原文依据，标题则要能概括整篇内容。",
+      "qs": [
+        ["s", "Read the notice. “Rail Museum tours start at 10:00, 11:00 and 14:00. Please check in at least 20 minutes before your tour.” Leo arrives at 10:45 and has no booking yet. All tours have seats left. Which is the earliest tour he can join?", ["14:00", "11:00", "10:00", "10:45"], "11 点场最迟 10 点 40 分签到。Leo 迟了 5 分钟，只能选下一场 14 点的参观。"],
+        ["m", "Read the club post. “We need two helpers this Sunday. You must be at least 14 and free from 9 a.m. to noon. No camera is needed.” Who meets both requirements? 选出两人。", ["Lin, 14, free all morning.", "Jo, 15, free from 8 a.m. to 1 p.m.", "Kai, 13, free all day with a camera.", "Amy, 16, free from 10 a.m. to noon."], "at least 14 包括 14 岁，时间还必须覆盖 9 点到正午。Kai 年龄不够，Amy 缺少第一个小时。"],
+        ["s", "“The platform was almost empty when we arrived. Five minutes later, it was packed. There was hardly room to stand.” What does “packed” mean here?", ["Full of people.", "Ready to leave.", "Covered with boxes.", "Closed for repairs."], "almost empty 与后面的情景形成对比，hardly room to stand 说明几乎没有落脚处，可推断站台挤满了人。"],
+        ["s", "“Dear readers, what is your favourite view from a train window? Send us a photo and 30 words about it by Friday. We may share your work in our next issue.” Why did the editor write this message?", ["To ask readers to send in their work.", "To explain how to buy a ticket.", "To announce the winner of a contest.", "To teach readers how to take photos."], "Send us 后面列出了投稿内容和期限，下一期还可能刊登作品，可知编辑在征稿。"],
+        ["s", "“At first, Mei drew a map to help her grandpa find the station lift. Other passengers asked for copies. Mei then added larger words and clear arrows. Now visitors can pick up her map at the station.” Which title best tells the whole story?", ["A Family Map That Helped Many", "How to Repair a Station Lift", "Grandpa's First Train Ride", "Why Visitors Prefer Smaller Maps"], "地图起初只为爷爷绘制，后来经过改进供更多人使用。标题要同时涵盖最初的用途和后来的变化。"]
+      ]
+    },
+    {
+      "title": "邀请信写作",
+      "tip": "邀请信开头点明活动，中间交代时间、地点和安排，结尾请对方回复。写好后对照任务核查信息，再检查人称、时态和语序，最后试着把整封信读给同伴听。",
+      "qs": [
+        ["s", "你代表校报，用邮件邀请交换生 Sam 参加深圳湾观鸟活动。称呼 Dear Sam, 后哪一句最直接、得体地表达写信目的？", ["I'd like to invite you to join our birdwatching trip to Shenzhen Bay.", "Thanks for inviting me to your birdwatching trip to Shenzhen Bay.", "I hope you enjoyed our birdwatching trip to Shenzhen Bay yesterday.", "You must take me birdwatching at Shenzhen Bay."], "I'd like to invite you to… 明确由你发出邀请。其余句子分别是在致谢、回顾活动和要求对方带你去。"],
+        ["m", "活动单写着“本周六上午 8 点在车站 B 出口集合，8 点 15 分出发”。选出两句可共同写入邮件、准确传达以上安排的英文。", ["Let's meet at Exit B of the station at 8 a.m. this Saturday.", "We'll set off at 8:15 that morning.", "We'll leave at a quarter to eight on Saturday morning.", "Let's meet at Exit B at 8 p.m. this Saturday."], "at 8 a.m. 是上午 8 点，set off 表示出发。a quarter to eight 是 7 点 45 分，8 p.m. 是晚上 8 点。"],
+        ["f", "邮件中要表达“为了不惊扰鸟儿，我们会保持安静”。用以 so 开头的两词短语引导目的状语从句，只填一个单词。We'll keep quiet so ___ we won't scare the birds.", ["that"], "so that 后可接完整从句说明目的。这里 we won't scare the birds 说明保持安静是为了什么。"],
+        ["s", "你想请 Sam 在周四前告知能否参加。哪一句语序正确、时间也准确？", ["Could you let me know before Thursday whether you can join us?", "Could you let me know before Thursday whether can you join us?", "Could you let me know after Thursday whether you can join us?", "Could you let me know before Thursday why you joined us?"], "whether 表示“是否”，引导的宾语从句用陈述语序 you can。before Thursday 对应周四前，after 则是周四后。"],
+        ["o", "整理完整邮件。按“称呼→发出邀请→说明集合安排→请求回复→署名”的顺序排列，排好后试着脱稿邀请 Sam。", ["Dear Sam,", "Would you like to go birdwatching with us at Shenzhen Bay this Saturday?", "Let's meet at Exit B of the station at 8 a.m. that day.", "Please let me know before Thursday if you can come.", "Best wishes,\nLi Hua"], "先向 Sam 问好，再发出邀请。that day 承接上文的 this Saturday，交代安排后请求回复，最后写祝语和署名。"]
+      ]
+    }
+  ]
+}
