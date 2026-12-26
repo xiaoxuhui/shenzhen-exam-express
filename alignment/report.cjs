@@ -3,7 +3,7 @@ const fs=require('node:fs')
 const {catalog,stats}=require('../expansion/catalog.cjs')
 const types={s:'单选',m:'双选',o:'排序',f:'填空'}
 function clean(t){return String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('|','&#124;').replaceAll('\n',' ')}
-function link(id,n){return 'https://xiaoxuhui.github.io/shenzhen-exam-express/?v=1.2.0#'+id+'-'+n}
+function link(id,n){return 'https://xiaoxuhui.github.io/shenzhen-exam-express/?v='+require('../package.json').version+'#'+id+'-'+n}
 function reports(courses){
  const files={}
  const overview=['# 深圳中考七科复习核对表','',

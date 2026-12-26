@@ -3,15 +3,15 @@ const {catalog,stats}=require('../expansion/catalog.cjs')
 const {check,empty,questionAt,variantAt,turnPage}=require('../src/core')
 const targets=require('./targets.json')
 const baseline=require('./baseline.json')
-const courses=catalog()
+const courses=catalog(),sources=catalog({uncorrected:true})
 const size=Object.values(targets).reduce((sum,n)=>sum+n,0)
 for(const c of courses)test(c.name+' 原题保留、单元覆盖、变式与审核',()=>{
  const original=JSON.parse(fs.readFileSync('subjects/'+c.id+'.json','utf8'))
  const core=c.i<7
  a.equal(c.levels.length,targets[c.id])
- const old=c.levels.slice(0,core?36:6)
+ const old=sources[c.i].levels.slice(0,core?36:6)
  a.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(old)).digest('hex'),baseline[c.id])
- if(!core)a.deepEqual(c.levels,original.levels)
+ if(!core)a.deepEqual(old,original.levels)
  else{
   a.match(fs.readFileSync('review/v2/'+c.id+'.md','utf8'),/修订/)
   a.equal(new Set(old.slice(6).map(l=>l.unit)).size,6)
@@ -28,7 +28,7 @@ for(const c of courses)test(c.name+' 原题保留、单元覆盖、变式与审�
  for(const [i,l] of c.levels.entries()){
   a.equal(l.qs.length,5)
   for(const [j,q] of l.qs.entries()){
-   if(i<6)a.deepEqual(q.slice(0,4),original.levels[i].qs[j].slice(0,4))
+   if(i<6)a.deepEqual(old[i].qs[j].slice(0,4),original.levels[i].qs[j].slice(0,4))
    const ref=c.id+'-'+i+'-'+j,d=empty(),count=(q[6]?.length||0)+1
    const seen=new Set()
    for(let k=0;k<count;k++){

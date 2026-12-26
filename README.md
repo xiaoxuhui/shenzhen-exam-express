@@ -1,8 +1,14 @@
 # 鹏城闯关号 · 深圳中考总复习
 
-[**在线游玩**](https://xiaoxuhui.github.io/shenzhen-exam-express/?v=1.2.0) · [**下载安卓安装包（APK，v1.2.0）**](https://github.com/xiaoxuhui/shenzhen-exam-express/releases/download/v1.2.0/exam-express-1.2.0.apk) · [版本说明和校验值](https://github.com/xiaoxuhui/shenzhen-exam-express/releases/tag/v1.2.0)
+[**在线游玩**](https://xiaoxuhui.github.io/shenzhen-exam-express/?v=1.3.0) · [**下载安卓安装包（APK，v1.3.0）**](https://github.com/xiaoxuhui/shenzhen-exam-express/releases/download/v1.3.0/exam-express-1.3.0.apk) · [版本说明和校验值](https://github.com/xiaoxuhui/shenzhen-exam-express/releases/tag/v1.3.0)
 
 从学科大厅选一门课，上车闯关。11 条线路共有 385 关，每关 5 题，共 1,925 道基础题。下载 [index.html](index.html) 后用近期版本的浏览器打开即可离线玩，英语听力已内置。
+
+## 1.3.0 题目反馈
+
+每道题下方可点“反馈这道题”，联网选择问题类型，补充说明选填。免注册，不上传答题记录。公开汇总仅包含题目标识、数据组、版本、类别、日期和次数。请勿填写个人信息。更正前需核实原题与变式，并由另一位审核者复核。
+
+[安卓安装包固定入口](https://pengcheng-express.xiaoxuhui84.chatgpt.site/exam-express.apk) · [维护流程](maintenance/RUNBOOK.md)
 
 ## 1.2.0 七科查漏补缺
 
@@ -31,9 +37,9 @@
 2. 在标有“可换数”的关卡中，部分题目有多组数据。作答前点击“换一组数”，或在重玩、关末回练时自动切换。题干、答案和解析成组变化，数据用完后循环。额外变式不计入基础题数。
 3. 错题本可按科目筛选。先回看答错的题面，再按需换一组数检验掌握程度。换数练习答对也会消除对应错题。
 
-## 安卓平板
+## 安卓手机和平板
 
-安装 `exam-express-1.2.0.apk` 后可从车头图标启动，题目和英语听力均可离线使用。最低安装版本为 Android 7.0，建议使用近期版本的系统 WebView。支持横竖屏切换，系统返回键可逐级回到大厅。安卓版进度存于应用本地，更新请直接覆盖安装，避免卸载后丢失进度。
+安装 `exam-express-1.3.0.apk` 后可从车头图标启动，题目和英语听力均可离线使用。最低安装版本为 Android 7.0，建议使用近期版本的系统 WebView。支持横竖屏切换，系统返回键可逐级回到大厅。安卓版进度存于应用本地，更新请直接覆盖安装，避免卸载后丢失进度。
 
 开发者可查阅[安卓构建与首版核对记录](docs/安卓首版静态核对.md)和[验收用例](docs/安卓打包需求与测试用例.md)。
 

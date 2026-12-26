@@ -5,8 +5,8 @@ const validate=require('./validate.cjs')
 const ids='chinese math english physics chemistry history civics pe geo tech art'.split(' ')
 const names='语文 数学 英语 物理 化学 历史 道德与法治 体育与健康 地理 信息科技 艺术'.split(' ')
 const themes=['#de6044','#3378df','#9861ce','#138882','#4189b7','#b5712b','#bd527d','#398650','#208998','#5e67bc','#d06922']
-function catalog({dev=false,audio=false,baseline=false}={}){
- return ids.map((id,i)=>{
+function catalog({dev=false,audio=false,baseline=false,uncorrected=false}={}){
+ const courses=ids.map((id,i)=>{
   const obj=JSON.parse(fs.readFileSync('subjects/'+id+'.json','utf8').replace(/^\uFEFF/,''))
   if(i<7){
    extend(id,obj.levels)
@@ -29,6 +29,7 @@ function catalog({dev=false,audio=false,baseline=false}={}){
    }
   }
   if(id==='english'&&audio){
+   obj.levels=structuredClone(obj.levels)
    let index=0
    for(const q of obj.levels.flatMap(l=>l.qs)){
     if(q[4])q[5]='data:audio/wav;base64,'+fs.readFileSync('src/en'+(++index)+'.wav').toString('base64')
@@ -37,6 +38,7 @@ function catalog({dev=false,audio=false,baseline=false}={}){
   }
   return {id,i,name:names[i],color:themes[i],...obj}
  })
+ return baseline||uncorrected?courses:require('../maintenance/corrections.cjs').applyCorrections(courses)
 }
 function stats(c){
  const qs=c.levels.flatMap(l=>l.qs)

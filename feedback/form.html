@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#08786c">
+<title>反馈这道题 · 鹏城闯关号</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#183743;--teal:#08786c;--muted:#536b74;--line:#cfdfde;--mint:#e5f6f1}
+body{margin:0;padding:clamp(12px,4vw,48px) 12px;background:#f1f7f5;color:var(--ink);font:16px/1.55 "Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif}
+main{width:min(100%,588px);margin:auto;background:white;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 10px 36px #17474a0c}
+header,form,section{padding:clamp(16px,5vw,30px)}
+header{background:linear-gradient(110deg,#eefaf7,#f9fcf6);border-bottom:2px dashed var(--line)}
+.row,.brand,label{display:flex;align-items:center;gap:8px}
+.row{justify-content:space-between;flex-wrap:wrap}
+.brand{font-weight:800;font-size:17px}
+small,#count{font-size:13px;color:var(--muted)}
+h1,h2,p{margin:0}
+h1{font-size:25px;margin:14px 0 6px}
+#question{color:#11675e;font-size:15px;font-weight:600}
+fieldset{padding:0;margin:0;border:none;min-width:0}
+legend,.label{font-weight:700;padding:0}
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0 20px}
+.choices label{cursor:pointer;min-height:48px;padding:9px 12px;font-size:15px;border-radius:12px;border:1px solid var(--line)}
+.choices label:has(:checked){border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal);background:var(--mint);color:#05564c;font-weight:700}
+input{accent-color:var(--teal);flex:none;width:17px;height:17px;margin:0}
+textarea,button{display:block;font:inherit;width:100%;border-radius:12px}
+textarea{padding:11px 13px;border:1px solid #b7cdcc;resize:vertical;min-height:82px;margin-top:8px}
+:focus-visible{outline:3px solid #1d8d81;outline-offset:3px}
+#warning{color:#894919;margin:8px 0 14px;font-size:14px}
+#privacy{font-size:14px;color:var(--muted);line-height:1.7}
+button{background:var(--teal);font-weight:700;border:0;color:white;min-height:50px;margin-top:18px;cursor:pointer}
+button:disabled{opacity:.66;cursor:wait}
+#status:not(:empty){color:#a53726;font-size:15px;margin-top:12px}
+section{text-align:center;padding-block:44px}
+section p{margin-top:10px;color:var(--muted)}
+section svg{color:var(--teal);background:var(--mint);border-radius:50%;padding:12px;margin-bottom:10px}
+noscript{display:block;padding:20px}
+@media(max-width:390px){.choices{gap:8px}.choices label{padding:7px;font-size:14px;gap:5px}input{width:16px;height:16px}}
+@media(max-width:300px){.choices{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="row">
+  <div class="brand">
+   <svg width="34" height="34" viewBox="0 0 44 44" aria-hidden="true">
+    <rect x="1" y="1" width="42" height="42" rx="14" fill="#087b71"/>
+    <path d="M12 37l6-9h8l6 9M14 34h16" fill="none" stroke="#fff" stroke-width="2.5"/>
+    <rect x="10" y="7" width="24" height="24" rx="7" fill="#fffcdf"/>
+    <rect x="13" y="12" width="18" height="10" rx="3.5" fill="#125264"/>
+    <path fill="#57b2b0" d="M15 12h10l-7 10h-3q-2 0-2-2v-6q0-2 2-2"/>
+    <path stroke="#eaa332" stroke-width="2" d="M19 9.5h6"/>
+    <circle cx="16" cy="26" r="2" fill="#e58d31"/><circle cx="28" cy="26" r="2" fill="#e58d31"/>
+   </svg>
+   鹏城闯关号
+  </div>
+  <small id="version"></small>
+ </div>
+ <h1>反馈这道题</h1>
+ <p id="question"></p>
+</header>
+<noscript>请用支持 JavaScript 的浏览器打开反馈页。</noscript>
+<section hidden id="invalid">
+ <h2>无法识别题目</h2>
+ <p>请回到游戏，点题目下方的“反馈这道题”重新打开。</p>
+</section>
+<form hidden autocomplete="off">
+ <fieldset>
+  <legend>哪里有问题？</legend>
+  <div class="choices">
+   <label><input type="radio" name="kind" value="answer" required>答案有误</label>
+   <label><input type="radio" name="kind" value="unclear">题意不清</label>
+   <label><input type="radio" name="kind" value="solution">解析有误</label>
+   <label><input type="radio" name="kind" value="media">图或音频</label>
+   <label><input type="radio" name="kind" value="scope">超出范围</label>
+   <label><input type="radio" name="kind" value="other">其他问题</label>
+  </div>
+  <div class="row">
+   <label for="note"><span class="label">补充说明</span><small>选填</small></label>
+   <span id="count">0 / 120</span>
+  </div>
+  <textarea id="note" maxlength="120" rows="2" placeholder="比如，第二步计算时漏了负号。" aria-describedby="warning privacy"></textarea>
+  <p id="warning">请勿填写姓名、学校、班级、联系方式等个人信息。</p>
+ </fieldset>
+ <p id="privacy">题号、版本、问题类别和反馈次数会公开汇总。补充说明仅供维护人员查看。不会上传答题记录。</p>
+ <button type="submit">提交反馈</button>
+ <p id="status" role="alert"></p>
+</form>
+<section hidden id="done" tabindex="-1" aria-labelledby="thanks">
+ <svg width="52" height="52" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+ <h2 id="thanks">收到反馈了，谢谢你！</h2>
+ <p>可以关闭这个页面，回到游戏继续闯关。</p>
+</section>
+</main>
+<script>
+'use strict'
+const $=selector=>document.querySelector(selector)
+const subjects={chinese:'语文',math:'数学',english:'英语',physics:'物理',chemistry:'化学',history:'历史',civics:'道德与法治',pe:'体育与健康',geo:'地理',tech:'信息科技',art:'艺术'}
+const params=new URLSearchParams(location.hash.slice(1))
+const qid=params.get('q'),v=params.get('v'),release=params.get('release')
+const match=/^([a-z]+)-(0|[1-9]\d{0,3})-([0-4])$/.exec(qid)
+const valid=match&&Object.hasOwn(subjects,match[1])&&/^(0|[1-9]\d{0,3})$/.test(v)&&/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(release)&&Array.from(params).length===3
+const form=$('form'),note=$('#note'),button=$('button'),statusText=$('#status')
+if(valid){
+ const [,subject,stage,pos]=match
+ $('#question').textContent=[subjects[subject],'第 '+(+stage+1)+' 关','第 '+(+pos+1)+' 题','数据组 '+(+v+1)].join(' · ')
+ $('#version').textContent='版本 '+release
+ form.hidden=false
+}else $('#invalid').hidden=false
+window.addEventListener('hashchange',()=>location.reload())
+note.oninput=()=>{$('#count').textContent=note.value.length+' / 120'}
+let lastReport
+form.onsubmit=async e=>{
+ e.preventDefault()
+ if(!valid||button.disabled)return
+ const kind=form.elements.kind.value
+ const text=note.value.trim()
+ if(!kind||text.length>120)return
+ const controls=$('fieldset')
+ button.disabled=controls.disabled=true
+ button.textContent='正在提交…'
+ statusText.textContent=''
+ const controller=new AbortController()
+ const timer=setTimeout(()=>controller.abort(),15000)
+ try{
+  if(!lastReport||kind!==lastReport.kind||text!==lastReport.note){
+   lastReport={qid,variant:Number(v),release,kind,note:text,nonce:crypto.randomUUID()}
+  }
+  const res=await fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(lastReport),credentials:'omit',redirect:'error',signal:controller.signal})
+  if(res.ok&&(await res.json()).ok===true){
+   form.reset()
+   form.hidden=true
+   $('#done').hidden=false
+   $('#done').focus()
+   lastReport=null
+   return
+  }
+  statusText.textContent=res.status===429?'反馈过于频繁，请稍后再试。':res.status===400?'提交失败，请检查补充说明，或从游戏中重新打开本页。':'提交失败，请稍后再试。'
+ }catch{
+  statusText.textContent='未能确认提交结果，请检查网络后重试。'
+ }finally{
+  clearTimeout(timer)
+  if(!form.hidden){
+   button.disabled=controls.disabled=false
+   button.textContent='重新提交'
+   statusText.scrollIntoView({block:'nearest'})
+  }
+ }
+}
+</script>
+</body>
+</html>

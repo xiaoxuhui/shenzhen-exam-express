@@ -14,7 +14,7 @@ function index(courses){
   out.push('','## '+c.name,'','| 关卡 | 单元 | 知识点与技能 | 可换数题 |','| --- | --- | --- | ---: |')
   c.levels.forEach((l,i)=>{
    const topics=l.topics.join('、')
-   out.push(`| [${i+1} · ${l.title}](https://xiaoxuhui.github.io/shenzhen-exam-express/?v=1.2.0#${c.id}-${i+1}) | ${l.unit} | ${topics} | ${l.qs.filter(q=>q[6]).length} |`)
+   out.push(`| [${i+1} · ${l.title}](https://xiaoxuhui.github.io/shenzhen-exam-express/?v=${require('../package.json').version}#${c.id}-${i+1}) | ${l.unit} | ${topics} | ${l.qs.filter(q=>q[6]).length} |`)
   })
  }
  return out.join('\n')+'\n'

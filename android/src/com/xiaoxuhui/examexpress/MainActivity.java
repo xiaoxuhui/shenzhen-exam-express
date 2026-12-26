@@ -49,7 +49,9 @@ public final class MainActivity extends Activity {
                 Uri uri = request.getUrl();
                 if (ENTRY.equals(uri.toString())) return false;
                 if (request.isForMainFrame() && "https".equals(uri.getScheme())
-                        && "szeb.sz.gov.cn".equals(uri.getHost())) {
+                        && ("szeb.sz.gov.cn".equals(uri.getEncodedAuthority())
+                            || ("pengcheng-express.xiaoxuhui84.chatgpt.site".equals(uri.getEncodedAuthority())
+                                && "/feedback".equals(uri.getEncodedPath()) && uri.getQuery() == null))) {
                     try {
                         startActivity(new Intent(Intent.ACTION_VIEW, uri));
                     } catch (ActivityNotFoundException unavailable) {

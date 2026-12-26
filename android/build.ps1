@@ -12,7 +12,7 @@ $tools = Join-Path $Sdk 'build-tools/34.0.0'
 $platform = Join-Path $Sdk 'platforms/android-34/android.jar'
 $java = Join-Path $Jdk 'bin/java.exe'
 $signer = Join-Path $tools 'lib/apksigner.jar'
-$versionCode = 3
+$versionCode = 4
 
 function Invoke-BuildTool($program) {
     & $program @args

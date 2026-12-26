@@ -13,7 +13,7 @@ test('所有核对报告、清单与独审的相对路径可用',()=>{
  }
 })
 test('目录覆盖每关，每道题都能回到对应的关卡',()=>{
- const refs=s=>Array.from(s.matchAll(/\?v=1\.2\.0#([a-z]+-\d+)\)/g),m=>m[1])
+ const refs=s=>Array.from(s.replaceAll('?v='+require('../package.json').version+'#','?current#').matchAll(/\?current#([a-z]+-\d+)\)/g),m=>m[1])
  const all=[]
  for(const [id,n] of Object.entries(targets)){
   if(n===6)continue

@@ -3,7 +3,7 @@ const read=f=>fs.readFileSync(f,'utf8').replace(/^\uFEFF/,'').replaceAll('\r\n',
 const {catalog,stats}=require('./expansion/catalog.cjs')
 const courses=catalog({dev:process.argv.includes('--dev'),audio:true})
 const js=['core','art','diagram','app'].map(f=>read('src/'+f+'.js')).join('\n')
-const html=read('src/base.html').replace('/*CSS*/',()=>read('src/game.css')).replace('/*JS*/',()=> 'const courses='+JSON.stringify(courses).replaceAll('<','\\u003c')+';\n'+js)
+const html=read('src/base.html').replace('/*CSS*/',()=>read('src/game.css')).replace('/*JS*/',()=> 'const REPORT_ORIGIN="https://pengcheng-express.xiaoxuhui84.chatgpt.site", GAME_VERSION='+JSON.stringify(require('./package.json').version)+';\nconst courses='+JSON.stringify(courses).replaceAll('<','\\u003c')+';\n'+js)
 fs.writeFileSync('index.html',html)
 console.log('index.html',courses.length,'科',courses.flatMap(c=>c.levels).length,'关',courses.flatMap(c=>c.levels.flatMap(l=>l.qs)).length,'题')
 console.log('可换数题',courses.reduce((sum,c)=>sum+stats(c).varied,0),'额外变式',courses.reduce((sum,c)=>sum+stats(c).extra,0))

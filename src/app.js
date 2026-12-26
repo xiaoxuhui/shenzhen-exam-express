@@ -154,6 +154,7 @@ function start(k,ref,forced){
  const order=mix(q[2].length)
  if(q[0]==='o'&&order.every((v,i)=>v===i))order.reverse()
  play={q,ref,base,qid,current,order,chosen:[],submitted:false}
+ const reportUrl=REPORT_ORIGIN+'/feedback#q='+encodeURIComponent(play.qid)+'&v='+play.current+'&release='+encodeURIComponent(GAME_VERSION)
  const tag={s:'单选题',m:'多选题 · 选两项',o:'排序题 · 依次点击',f:'填空题'}[q[0]]
  page(`<div class="narrow quiz" style="--c:${subject.color}">
  ${ref?back('错题本','wrong'):back(subject.name+' · 闯关路线','route:'+id)}
@@ -170,7 +171,11 @@ function start(k,ref,forced){
  <div id="choices">${q[0]==='f'?'<input aria-label="你的答案" maxlength="120" placeholder="输入你的答案" autocomplete="off" required>':''}</div>
  <div id="result" aria-live="polite"></div>
  <div class="actions"><button class="primary" id="submit" disabled>提交答案 ${icon('next')}</button></div>
- </form></section></div>`,ref?'wrong':'home')
+ </form>
+ <div class="question-report">
+ <a href="${esc(reportUrl)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-describedby="report-note">${icon('flag',16)}反馈这道题</a>
+ <small id="report-note">需联网 · 不含答题记录</small>
+ </div></section></div>`,ref?'wrong':'home')
  $('#response').onsubmit=e=>{e.preventDefault();submit()}
  if($('#choices input'))$('#choices input').oninput=paint
  paint()
