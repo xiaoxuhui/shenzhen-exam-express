@@ -63,18 +63,22 @@ function route(id){
  ${large&&suggested>=0?button((inProgress<0?'挑战':'继续')+'第 '+(suggested+1)+' 关 · '+esc(c.levels[suggested].title)+icon('next',16),'start:'+id+'-'+suggested,'jump'):''}</section>`
  if(!large)return page(`<div class="narrow" style="--c:${c.color}">${back('学科大厅','home')}${banner}${top}
  <div class="stops">${c.levels.map(tiles).join('')}</div><footer>每关 5 题，全部答对后解锁下一关。已过关的站点可以重玩摘星。</footer></div>`)
- const state=topicState[id]??={unit:'',query:'',pending:false}
- page(`<div class="directory" style="--c:${c.color}">${back('学科大厅','home')}${banner}${top}
+ const state=topicState[id]??={unit:'',query:'',pending:false,added:false}
+ page(`<div class="directory" style="--c:${c.color}">${back('学科大厅','home')}${banner}
+ ${c.task?`<div class="supplement"><button id="added" aria-pressed="${state.added}">${icon('flag',17)} 只看新增 <b>${totalLevels-36} 关</b></button>${button(icon('book',17)+' 开放自测'+icon('arrow',15),'practice:'+id)}</div>`:''}
+ ${top}
+ ${state.direct!==undefined?`<div class="linkBanner">已定位第 ${state.direct+1} 关 ${button("显示全部","resetTopics:"+id,"light")}</div>`:""}
  <div class="layout"><div class="units" aria-label="复习单元"></div>
  <section class="results"><div class="tools"><input type="search" id="find" aria-label="搜索知识点" placeholder="搜索关卡或知识点" value="${esc(state.query)}">
  <label><input type="checkbox" ${state.pending?'checked':''}>只看未通关</label></div>
  <div id="stations"></div></section></div></div>`)
  function draw(){
   const found=c.levels.map((l,i)=>({l,i})).filter(({l,i})=>
-   (!state.unit||l.unit===state.unit)&&(!state.pending||!data.stars[id+'-'+i])&&
+   (state.direct===undefined||i===state.direct)&&(!state.added||i>=36)&&(!state.unit||l.unit===state.unit)&&(!state.pending||!data.stars[id+'-'+i])&&
    [l.unit,l.title,...l.topics,l.tip,...l.qs.map(q=>q[1])].join(' ').toLowerCase().includes(state.query.trim().toLowerCase()))
   $('.units').innerHTML=['',...units].map((unit,j)=>{
-   let indices=c.levels.flatMap((l,i)=>!unit||l.unit===unit?[i]:[])
+   let indices=c.levels.flatMap((l,i)=>(!state.added||i>=36)&&(!unit||l.unit===unit)?[i]:[])
+   if(!indices.length)return ''
    return `<button aria-pressed="${unit===state.unit}" data-index="${j}">${esc(unit||'全部单元')} <small>${indices.filter(i=>data.stars[id+'-'+i]).length}/${indices.length}</small></button>`
   }).join('')
   $('#stations').innerHTML=found.length?units.map(unit=>{
@@ -84,18 +88,55 @@ function route(id){
   }).join(''):`<div class="empty"><h3>没有匹配的关卡</h3>${button('显示全部','resetTopics:'+id,'light')}</div>`
  }
  draw()
+ function unlink(){delete state.direct;$('.linkBanner')?.remove()}
  $('.units').onclick=e=>{
   const b=e.target.closest('button')
   if(!b)return
-  state.unit=units[+b.dataset.index-1]||'';state.query='';$('#find').value=''
+  unlink();state.unit=units[+b.dataset.index-1]||'';state.query='';$('#find').value=''
   draw()
   $('.units [aria-pressed=true]').focus({preventScroll:true})
   $('.layout').scrollIntoView({block:'start'})
  }
- $('#find').oninput=e=>{state.query=e.target.value;state.unit='';draw()}
- $('.tools input[type=checkbox]').onchange=e=>{state.pending=e.target.checked;draw()}
+ if($('#added'))$('#added').onclick=()=>{
+  unlink();state.added=!state.added;state.unit='';state.query='';$('#find').value=''
+  $('#added').setAttribute('aria-pressed',String(state.added))
+  draw()
+ }
+ $('#find').oninput=e=>{unlink();state.query=e.target.value;state.unit='';draw()}
+ $('.tools input[type=checkbox]').onchange=e=>{unlink();state.pending=e.target.checked;draw()}
+}
+function practice(id){
+ const c=byId(id),task=c.task
+ page(`<div class="narrow workshop" style="--c:${c.color}">${back(c.name+' · 知识点目录','route:'+id)}
+ <section class="panel">${line(c)} <b>${c.name} · 开放自测</b>
+ <h1>${esc(task.title)}</h1><p>${esc(task.prompt)}</p>
+ <small>请先动笔或口述，再对照要点检查。本项不计星。</small>
+ <details><summary>查看自评要点与参考思路 ${icon('arrow',16)}</summary>
+ <h2>自评要点 <span id="checked"></span></h2>
+ ${task.criteria.map((point,i)=>`<label><input type="checkbox" value="${i}"><span>${esc(point)}</span></label>`).join('')}
+ <h2>参考思路</h2>${id==='math'?sketch('math-fold',['',task.prompt]):''}<p>${esc(task.example)}</p>
+ </details><div class="actions">${button('返回目录','route:'+id,'primary')}</div>
+ </section></div>`)
+ const boxes=[...document.querySelectorAll('.workshop input')]
+ const storage=storeKey+'-practice-'+id+'-1'
+ function score(){$('#checked').textContent=boxes.filter(b=>b.checked).length+' / '+boxes.length}
+ try{
+  const marks=JSON.parse(localStorage.getItem(storage))
+  boxes.forEach((box,i)=>{box.checked=marks?.[i]===true})
+ }catch{}
+ score()
+ $('.workshop details').onchange=()=>{
+  score()
+  try{localStorage.setItem(storage,JSON.stringify(boxes.map(b=>b.checked)))}
+  catch{notice('自评记录仅在本页保留')}
+ }
 }
 function resetTopics(id){delete topicState[id];route(id)}
+function questionText(id,stage,text){
+ const p=text.lastIndexOf('\n')
+ if(id!=='english'||stage<39||stage>46||p<1)return esc(text)
+ return '<span class="passage" lang="en">'+esc(text.slice(0,p))+'</span>\n'+esc(text.slice(p+1))
+}
 function start(k,ref,forced){
  const [id,i]=k.split('-')
  subject=byId(id);stage=+i;key=k
@@ -121,7 +162,8 @@ function start(k,ref,forced){
  ${ref?'':`<div class="track"><div style="width:${20*(5-(r?.todo.length??5))}%"></div></div>`}
  <details class="tip" ${!ref&&!r?.seen?'open':''}><summary>${icon('bulb',18)} 考点速记 ${icon('arrow',16)}</summary><p>${esc(l.tip)}</p></details>
  <div class="qtype">${tag}${base[6]?`<span>数据组 ${current+1} / ${1+base[6].length}</span>`+button('换一组数','swap','swap'):''}</div>
- <h2 class="prompt">${esc(q[1])}</h2>
+ ${stage>=36?`<p class="focus-topic">第 ${stage+1} 关 · ${esc(l.topics[pos])}</p>`:''}
+ <h2 class="prompt">${questionText(id,stage,q[1])}</h2>
  ${sketch(qid,q)}
  ${q[4]?`<div class="audio"><audio controls preload="metadata" aria-label="播放听力" src="${q[5]}"></audio><details><summary>查看原文</summary>${esc(q[4])}</details></div>`:''}
  <form id="response">
@@ -230,6 +272,7 @@ function awards(){
 function help(){
  info.innerHTML=`<div class="sectionbar"><h2>乘车指南</h2>${button('关闭'+icon('close',16),'close')}</div>
  <h3>如何闯关？</h3><p>文化课可按单元、知识点或关键词选关，也可顺序闯关。单选选一项，多选选两项，排序按顺序逐个点击，再点可取消。填空请按题目要求输入。</p>
+ <h3>怎样查缺补漏？</h3><p>进入文化课，点“只看新增”查看第 37 关起的补充题。可配合搜索或“只看未通关”。“开放自测”适合动笔或口述，完成后展开参考思路自评，不计星。</p>
  <h3>怎样换数练习？</h3><p>标有“可换数”的关卡有计算变式。提交后再遇到同题会轮换数据，作答前也可以点“换一组数”。错题本会保留答错时的题面，支持换数重练。</p>
  <h3>如何拿满星？</h3><p>每关 5 题，答错后会再次出现，全部答对才能过关。首轮答对 0–2 题得 1 星，3–4 题得 2 星，5 题得 3 星。重玩保留最高星级。</p>
  <h3>进度存在哪里？</h3><p>提交答案后自动保存在当前浏览器。换设备、移动文件、使用隐私模式或清理数据可能丢失进度。错题只在错题本里重练答对后移除。</p>
@@ -253,10 +296,19 @@ document.addEventListener('click',e=>{
  if(!b||b.disabled)return
  const [a,v]=b.dataset.act.split(':')
 
- const actions={group:id=>{wrongSubject=id;wrong()},resetTopics,swap,home:()=>lobby(),wrong:()=>{if(!b.classList.contains('back'))wrongSubject='';wrong()},awards,route,start,help,close:()=>info.close(),filter:n=>{filter=+n;lobby(false)},pick:n=>choose(+n),advance,retry,resume}
+ const actions={practice,group:id=>{wrongSubject=id;wrong()},resetTopics,swap,home:()=>lobby(),wrong:()=>{if(!b.classList.contains('back'))wrongSubject='';wrong()},awards,route,start,help,close:()=>info.close(),filter:n=>{filter=+n;lobby(false)},pick:n=>choose(+n),advance,retry,resume}
  actions[a](v)
 })
-lobby()
+function openIndex(){
+ const link=/^#([a-z]+)-([1-9]\d?)$/.exec(location.hash)
+ const c=link&&byId(link[1])
+ const direct=link&&Number(link[2])-1
+ if(!c?.task||!c.levels[direct])return lobby()
+ topicState[c.id]={direct,unit:'',query:'',pending:false,added:false}
+ route(c.id)
+}
+window.addEventListener('hashchange',openIndex)
+openIndex()
 if(offline)notice('浏览器未开放本地存储，进度仅在本次打开期间有效。')
 
 

@@ -1,4 +1,5 @@
 const {chromium}=require('playwright'),a=require('node:assert/strict'),fs=require('node:fs')
+const targets=require('./targets.json')
 const url=require('node:url').pathToFileURL(process.cwd()+'/index.html').href
 fs.mkdirSync('.check',{recursive:true})
 ;(async()=>{
@@ -19,7 +20,7 @@ fs.mkdirSync('.check',{recursive:true})
  a.match(await p.locator('.qhead').innerText(),/2 \/ 5/)
  a.match(await prompt(),/5−2x/)
  await tap('route:math')
- a.equal(await p.locator('.stop').count(),36)
+ a.equal(await p.locator('.stop').count(),targets.math)
  await p.locator('.units button').nth(4).tap()
  a.equal(await p.locator('.stop').count(),5)
  await p.locator('#find').fill('三角形')
@@ -27,7 +28,7 @@ fs.mkdirSync('.check',{recursive:true})
  await p.locator('#find').fill('zzzNORESULT')
  await tap('resetTopics:math')
  await p.locator('.tools label').tap()
- a.equal(await p.locator('.stop').count(),35)
+ a.equal(await p.locator('.stop').count(),targets.math-1)
  await tap('start:math-35')
  a.ok(await prompt())
  await p.reload()
@@ -80,6 +81,38 @@ fs.mkdirSync('.check',{recursive:true})
  })
  a.equal(diagrams,24)
  console.log('PASS geometry: 6 diagrams × 4 datasets')
+ const charts=await p.evaluate(()=>{
+  let n=0
+  for(const ref of ['math-41-3','math-46-0','math-46-4','math-48-0','math-49-2','math-49-3','physics-39-0','physics-43-3','physics-47-2']){
+   const station=ref.slice(0,-2)
+   start(station,ref,0)
+   const forms=[play.base,...(play.base[6]||[])]
+   const figures=new Set()
+   for(let i=0;i<forms.length;i++){
+    start(station,ref,i)
+    const svg=document.querySelector('.drawing svg')
+    if(!svg||/NaN|undefined/.test(svg.innerHTML)||!svg.getBBox().width)throw Error('配图失败 '+ref)
+    figures.add(svg.innerHTML)
+    const {x,y,width,height}=svg.getBBox()
+    if(x<0||y< -2||x+width>341||y+height>171)throw Error('图形超界 '+ref+' '+JSON.stringify({x,y,width,height}))
+    const text=Array.from(svg.querySelectorAll('text')).map(t=>t.textContent)
+    if(ref==='math-49-3'){
+     const match=play.q[1].match(/柱高依次为 (.+?)。/)
+     if(!match||text.slice(1,5).join('、')!==match[1])throw Error('直方图不同步')
+    }
+    if(ref==='physics-47-2'){
+     const tick=Number(play.q[1].match(/偏 (\d+) 格/)[1])
+     const path=svg.querySelector('[stroke-dasharray]')
+     if(!path||Math.abs(path.getPointAtLength(path.getTotalLength()).x-(170+122*Math.sin((tick-15)*Math.PI/48)))>.1)throw Error('电压表指针')
+    }
+    n++
+   }
+   if(figures.size!==forms.length)throw Error('配图未跟随换数 '+ref)
+  }
+  return n
+ })
+ a.equal(charts,21)
+ console.log('PASS 9 new charts, 21 datasets')
  const counts=await p.evaluate(async()=>{
   let variants=0,audios=0
   for(const c of courses){
@@ -113,7 +146,7 @@ fs.mkdirSync('.check',{recursive:true})
   }
   return {variants,audios}
  })
- a.equal(counts.audios,10)
+ a.equal(counts.audios,15)
  a.ok(counts.variants>600)
  console.log('PASS alternate forms + offline audio',counts)
  a.deepEqual(err,[])

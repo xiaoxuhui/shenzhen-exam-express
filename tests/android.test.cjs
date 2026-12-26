@@ -20,7 +20,7 @@ test('安卓外壳无权限，支持按屏幕尺寸调整布局',()=>{
 
 test('内置网页独立运行，存档地址和返回接口保持稳定',()=>{
   const html=read('index.html')
-  assert.equal(html.match(/data:audio\/wav;base64,/g).length,10)
+  assert.equal(html.match(/data:audio\/wav;base64,/g).length,15)
   assert.doesNotMatch(html,/<(?:script|link|img)[^>]+(?:src|href)=/i)
   assert.match(html,/window\.gameBack\s*=/)
   assert.match(activity,/window\.gameBack\(\)/)

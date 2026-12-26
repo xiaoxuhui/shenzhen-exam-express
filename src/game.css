@@ -192,3 +192,33 @@ audio{max-width:100%;width:275px;height:44px}
 
 .drawing{background:#f6faf9;border-radius:12px;margin:15px 0;padding:10px;text-align:center}
 .drawing svg{max-width:100%;width:340px}.drawing figcaption{font-size:12px;color:var(--muted)}
+
+.supplement{display:flex;flex-wrap:wrap;gap:10px;margin:15px 0}
+.supplement button{min-height:44px;padding:9px 16px;border:1px solid var(--edge);background:#fff;border-radius:13px;color:var(--teal);font-size:15px}
+.supplement button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.supplement b{font-size:13px;padding:2px 7px;border-radius:7px;background:var(--mint);color:var(--teal)}
+.focus-topic{font-size:14px;color:var(--teal);margin:11px 0 6px}
+.workshop h1{font-size:24px;margin:20px 0 12px}
+.workshop p{font-size:17px;white-space:pre-line;line-height:1.85;overflow-wrap:anywhere;color:var(--ink)}
+.workshop small{display:block;margin:22px 0 12px}
+.workshop details{border-radius:13px;background:#eff8f6;padding:0 18px}
+.workshop details[open]{padding-bottom:20px}
+.workshop summary{font-weight:700;color:var(--teal);padding:15px 0;justify-content:space-between}
+.workshop details[open] svg{transform:rotate(90deg)}
+.workshop h2{font-size:17px;margin:15px 0 8px}
+.workshop label{display:flex;align-items:flex-start;gap:12px;min-height:44px;cursor:pointer;padding:10px 0;border-bottom:1px solid var(--edge);overflow-wrap:anywhere}
+.workshop input{width:20px;height:20px;flex:none;margin:2px 0;accent-color:var(--teal)}
+.workshop #checked{font-size:15px;color:var(--teal);margin-left:8px}
+.units button,.stop strong,.qhead b{overflow-wrap:anywhere;min-width:0}
+@media(min-width:841px){.units{max-height:calc(100vh - 32px);overflow:auto}}
+@media(max-width:480px){
+ .supplement{gap:6px}
+ .supplement button{padding:7px 9px;gap:6px;font-size:14px;flex:auto}
+ .workshop p{font-size:16px}
+ .workshop details{padding-inline:13px}
+ .workshop h1{font-size:21px}
+}
+
+.linkBanner{display:flex;align-items:center;gap:15px;color:var(--teal);margin-bottom:15px}
+.passage{display:block;white-space:pre-line;line-height:1.65;font-size:17px;font-weight:450;background:#f5f6fc;padding:14px 18px;border-left:4px solid var(--c);border-radius:0 10px 10px 0;margin:6px 0 9px}
+@media(max-width:520px){.passage{font-size:16px;padding:11px 12px}}

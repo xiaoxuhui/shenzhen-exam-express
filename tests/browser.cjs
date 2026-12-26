@@ -1,4 +1,5 @@
 const {chromium}=require('playwright'),a=require('node:assert/strict'),fs=require('node:fs')
+const size=Object.values(require('./targets.json')).reduce((sum,n)=>sum+n,0)
 const url=require('node:url').pathToFileURL(process.cwd()+'/index.html').href
 fs.mkdirSync('.check',{recursive:true})
 ;(async()=>{
@@ -83,9 +84,9 @@ fs.mkdirSync('.check',{recursive:true})
   click('awards')
   return [count,total(),won(),document.querySelectorAll('.badge:not(.dim)').length]
  })
- a.deepEqual(result,[1380,828,276,11])
- await p.reload();a.equal(await p.locator('.score').innerText(),'828')
+ a.deepEqual(result,[size*5,size*3,size,11])
+ await p.reload();a.equal(await p.locator('.score').innerText(),String(size*3))
  a.deepEqual(errors,[])
- console.log('PASS all DOM interactions: 1380 questions, 828 stars, 276 clears, 11 badges, 360px no overflow, reload, 0 page errors')
+ console.log('PASS all DOM interactions: questions/stars/clears/badges',result,'360px no overflow, reload, 0 page errors')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
