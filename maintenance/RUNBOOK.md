@@ -20,8 +20,9 @@ ssh -o BatchMode=yes -o StrictHostKeyChecking=yes pengcheng 'python3 -IB /opt/pe
 
 1. 确认工作树和远端状态。上次发布有中断时先检查真实部署情况，续完同一版本，避免重复推送。递增 package.json 补丁号、android/build.ps1 的 versionCode 和 README 版本。
 2. 在项目根目录依次运行 `node maintenance/corrections.cjs check`、`node build.cjs`、`node expansion/index.cjs`、`node alignment/report.cjs`、`node --test tests/*.test.cjs`、`python -B feedback/test_inbox.py`，以及 package.json 内 test:browser 的全部命令。使用 Node 24、Python 3.10 或更高版本和 Playwright。逐图复核相关题目。执行 `pwsh -File android/build.ps1`，使用原签名，验证证书、唯一联网权限、离线资源与内置网页一致。
-3. 仅提交已复核的文件。使用 `pwsh -File maintenance/publish.ps1` 原子推送公开邮箱提交、Pages 和标签，禁止直接推本地 main。运行 `pwsh -File maintenance/github-release.ps1 -Publish` 发布签名包。执行 `pwsh -File maintenance/deploy-game.ps1` 更新自有服务器主站、安装包和支持版本清单。该脚本仅用于已配好的服务器，不改其他站点和数据库。
-4. 匿名下载主站、Pages 的网页与安装包和 Release 安装包，逐字节比对。确认 TLS、反馈预检、页面和签名正常后，才可在同一台服务器通过 `python3 -IB /opt/pengcheng-feedback/inbox.py resolve 12 4` 将已修复的 12 号记录标为解决，4 是核查时的 count。编号和计数必须取真实记录。期间出现新提交会拒绝关闭，下次再次检查。任何失败都要保留未处理记录，不擅自修改得到笔记。
+3. 仅提交已复核的文件。需要同步源码与标签时才手动运行 `pwsh -File maintenance/publish.ps1`，禁止直接推本地 main。GitHub Actions 的手动运行仅做验证。代码提交、标签和排队分支均不触发发布。
+4. 仅在明确要求上线时运行 `pwsh -File maintenance/deploy-game.ps1`，更新自有服务器主站、安装包和支持版本清单。只使用本页顶部两个服务器地址，不再上传 Pages 或 GitHub Release 附件。
+5. 匿名下载服务器网页与安装包，逐字节比对。确认 TLS、反馈预检、页面和签名正常后，才可在同一台服务器通过 `python3 -IB /opt/pengcheng-feedback/inbox.py resolve 12 4` 将已修复的 12 号记录标为解决，4 是核查时的 count。编号和计数必须取真实记录。期间出现新提交会拒绝关闭，下次再次检查。任何失败都要保留未处理记录，不擅自修改得到笔记。
 
 ## 运行环境
 
