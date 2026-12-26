@@ -1,10 +1,9 @@
 name: Pengcheng maintenance
 on:
   workflow_dispatch:
-  push:
-    branches: ['pc-queue/**']
+
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: pengcheng-maintenance
   cancel-in-progress: false
@@ -24,26 +23,8 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - name: Verify request and baseline
-        id: request
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
-            test "$GITHUB_REF" = refs/heads/main
-            mode=verify
-          else
-            test "$(git diff --name-only HEAD^ HEAD)" = "pc-request.json"
-            test "$(git ls-tree HEAD pc-request.json | cut -d' ' -f1)" = 100644
-            test "$(stat -c%s pc-request.json)" -lt 131072
-            test "$(git rev-parse HEAD^)" = "$(git ls-remote origin refs/heads/main | cut -f1)"
-            mode="$(node -p "require('./pc-request.json').mode")"
-            case "$mode" in
-              verify) test "$(node -p "require('./pc-request.json').base")" = "$(node -p "require('./package.json').version")" ;;
-              release) node maintenance/batch.cjs pc-request.json ;;
-              *) exit 1 ;;
-            esac
-          fi
-          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+      - name: Check selected branch
+        run: test "$GITHUB_REF" = refs/heads/main
       - name: Rebuild and run regression tests
         run: |
           node maintenance/corrections.cjs check
@@ -67,8 +48,9 @@ jobs:
           PC_EXAM_STORE: ${{ secrets.PC_EXAM_STORE }}
           PC_EXAM_PASSWORD: ${{ secrets.PC_EXAM_PASSWORD }}
         run: bash maintenance/sign-ci.sh
-      - name: Verify release tree and publish only reviewed batches
+      - name: Check build without publishing
         env:
-          GH_TOKEN: ${{ github.token }}
-          MODE: ${{ steps.request.outputs.mode }}
-        run: bash maintenance/release-ci.sh
+          MODE: verify
+        run: |
+          bash maintenance/release-ci.sh
+          echo '[网页版](https://38.47.238.74/pengcheng/) · [下载 APK](https://38.47.238.74/pengcheng/exam-express.apk)' >> "$GITHUB_STEP_SUMMARY"
