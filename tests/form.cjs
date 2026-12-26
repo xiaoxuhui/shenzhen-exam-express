@@ -14,7 +14,7 @@ const url=origin+'/feedback#q=math-0-0&v=0&release=1.3.0'
   await p.context().route('**/*',route=>{
    const r=route.request()
    if(r.url()===origin+'/feedback'&&r.method()==='GET')return route.fulfill({contentType:'text/html',body:html})
-   if(r.url()===origin+'/api/report'&&r.method()==='POST'&&r.headers()['content-type']==='application/json'){
+   if(r.url()===origin+'/pengcheng/api/report'&&r.method()==='POST'&&r.headers()['content-type']==='application/json'){
     reports.push(r.postDataJSON())
     return respond(route)
    }
@@ -47,7 +47,7 @@ const url=origin+'/feedback#q=math-0-0&v=0&release=1.3.0'
   let finish
   const held=new Promise(resolve=>{finish=resolve})
   respond=async route=>{await held;return route.fulfill({status:429,json:{ok:false}})}
-  const first=p.waitForRequest(origin+'/api/report')
+  const first=p.waitForRequest(origin+'/pengcheng/api/report')
   await submit.evaluate(b=>{b.click();b.click()})
   await first
   a.ok(await submit.isDisabled())

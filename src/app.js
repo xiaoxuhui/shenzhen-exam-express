@@ -154,7 +154,6 @@ function start(k,ref,forced){
  const order=mix(q[2].length)
  if(q[0]==='o'&&order.every((v,i)=>v===i))order.reverse()
  play={q,ref,base,qid,current,order,chosen:[],submitted:false}
- const reportUrl=REPORT_ORIGIN+'/feedback#q='+encodeURIComponent(play.qid)+'&v='+play.current+'&release='+encodeURIComponent(GAME_VERSION)
  const tag={s:'单选题',m:'多选题 · 选两项',o:'排序题 · 依次点击',f:'填空题'}[q[0]]
  page(`<div class="narrow quiz" style="--c:${subject.color}">
  ${ref?back('错题本','wrong'):back(subject.name+' · 闯关路线','route:'+id)}
@@ -173,8 +172,8 @@ function start(k,ref,forced){
  <div class="actions"><button class="primary" id="submit" disabled>提交答案 ${icon('next')}</button></div>
  </form>
  <div class="question-report">
- <a href="${esc(reportUrl)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-describedby="report-note">${icon('flag',16)}反馈这道题</a>
- <small id="report-note">需联网 · 不含答题记录</small>
+ <button type="button" data-act="report" aria-describedby="report-note">${icon('flag',16)}反馈这道题</button>
+ <small id="report-note">可离线填，联网提交</small>
  </div></section></div>`,ref?'wrong':'home')
  $('#response').onsubmit=e=>{e.preventDefault();submit()}
  if($('#choices input'))$('#choices input').oninput=paint
@@ -274,6 +273,147 @@ function awards(){
  return button(stamp(c)+'<strong>'+c.name+'</strong><p>'+(n===c.levels.length?s===3*c.levels.length?'满星达成':'全线通关':'已通关 '+n+'/'+c.levels.length)+' · '+s+' 星</p>','route:'+c.id,'panel badge '+(n<c.levels.length?'dim':''))
  }).join('')}</div>`,'awards')
 }
+const reportKinds={answer:'答案有误',unclear:'题意不清',solution:'解析有误',media:'图或音频',scope:'超出范围',other:'其他问题'}
+const reportDrafts=new Map()
+let repaintReport
+function reportNonce(){
+ if(crypto.randomUUID)return crypto.randomUUID()
+ const b=crypto.getRandomValues(new Uint8Array(16))
+ b[6]=(b[6]&15)|64
+ b[8]=(b[8]&63)|128
+ const hex=Array.from(b,n=>n.toString(16).padStart(2,'0')).join('')
+ return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-')
+}
+function reportQuestion(){
+ const {qid,current:variant}=play,release=GAME_VERSION
+ const [id,i,j]=qid.split('-')
+ const store=storeKey+'-report-'+release+'-'+qid+'-'+variant
+ // A pending submission belongs to its original question, even after a dialog is closed.
+ let draft=reportDrafts.get(store)
+ if(!draft){
+  draft={kind:'',note:'',nonce:''}
+  try{
+   const row=JSON.parse(localStorage.getItem(store))
+   if(row&&typeof row.note==='string'&&row.note.length<=120){
+    draft.note=row.note
+    if(Object.keys(reportKinds).includes(row.kind))draft.kind=row.kind
+    if(draft.kind&&typeof row.nonce==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(row.nonce)){
+     draft.nonce=row.nonce
+     draft.failed=Number.isInteger(row.failed)&&row.failed>=400?row.failed:true
+    }
+   }
+  }catch{}
+  reportDrafts.set(store,draft)
+ }
+ info.innerHTML=`<section class="report-panel" aria-labelledby="report-heading">
+  <div class="sectionbar"><h2 id="report-heading">反馈这道题</h2><button type="button" data-act="close" aria-label="关闭反馈">${icon('close',20)}</button></div>
+  <p class="report-location">${esc(byId(id).name)} · 第 ${+i+1} 关 · 第 ${+j+1} 题 · 数据组 ${variant+1}</p>
+  <form id="report-form" autocomplete="off">
+   <fieldset>
+    <legend>哪里有问题？</legend>
+    <div class="report-kinds">${Object.entries(reportKinds).map(([value,label])=>`<label><input name="reason" type="radio" value="${value}" required ${draft.kind===value?'checked':''}><span>${label}</span></label>`).join('')}</div>
+    <label class="report-caption" for="report-detail">补充说明（选填）<small id="report-count"></small></label>
+    <textarea id="report-detail" rows="2" maxlength="120" placeholder="比如，计算时漏了一个负号。" aria-describedby="report-privacy"></textarea>
+   </fieldset>
+   <p id="report-privacy">反馈只保存在游戏服务器上，仅供维护使用，不公开，也不上传答题记录。请勿填写姓名、学校或联系方式。</p>
+   <small id="report-save"></small>
+   <div id="report-error" hidden>
+    <p role="alert"></p>
+    <button type="button" id="report-copy">复制反馈码</button>
+    <code></code><small id="report-hint" role="status"></small>
+   </div>
+   <button class="primary" type="submit" id="report-submit">提交反馈</button>
+  </form>
+  <p id="report-done" role="status" hidden>${icon('ok',22)} 已收到反馈，谢谢你！</p>
+  <button class="light" type="button" data-act="close">继续答题</button>
+ </section>`
+ const form=$('#report-form'),detail=$('#report-detail'),send=$('#report-submit')
+ const error=$('#report-error'),hint=$('#report-hint')
+ const code=error.querySelector('code'),saveInfo=$('#report-save')
+ detail.value=draft.note
+ const payload=()=>({qid,variant,release,kind:draft.kind,note:draft.note.trim(),nonce:draft.nonce})
+ function persist(){
+  const {kind,note,nonce,failed}=draft
+  try{
+   if(kind||note)localStorage.setItem(store,JSON.stringify({kind,note,nonce,failed}))
+   else localStorage.removeItem(store)
+   saveInfo.textContent=kind||note?'草稿已保存在本机，提交成功后清除。':''
+  }catch{saveInfo.textContent='本次草稿只能保留到关闭游戏。'}
+ }
+ function render(){
+  if(!info.contains(form))return
+  form.hidden=!!draft.done
+  $('#report-done').hidden=!draft.done
+  if(draft.done){
+   detail.value=''
+   if(info.open)info.querySelector('.light').focus()
+   return
+  }
+  form.querySelector('fieldset').disabled=!!draft.pending
+  $('#report-count').textContent=draft.note.length+' / 120'
+  send.disabled=!draft.kind||!!draft.pending
+  send.textContent=draft.pending?'正在提交…':draft.failed?'重新提交':'提交反馈'
+  error.hidden=!draft.failed
+  if(draft.failed){
+   error.querySelector('p').textContent=draft.failed===429?'提交较多，请稍后重试。':draft.failed===400?'未能提交，请检查填写内容。':'未确认提交成功，请联网后重试。'
+   code.textContent=['PC',release,qid,variant,draft.kind].join('|')
+   hint.textContent='也可长按复制反馈码，码中不含补充说明。'
+   if(info.open)send.scrollIntoView({block:'nearest'})
+  }
+ }
+ form.oninput=()=>{
+  if(draft.pending||draft.done)return
+  const kind=form.elements.reason.value,note=detail.value
+  if(draft.kind!==kind||draft.note.trim()!==note.trim()){
+   draft.nonce=''
+   draft.failed=false
+  }
+  Object.assign(draft,{kind,note})
+  persist()
+  render()
+ }
+ $('#report-copy').onclick=async()=>{
+  try{
+   await navigator.clipboard.writeText(code.textContent)
+   hint.textContent='已复制反馈码，不含补充说明。'
+  }catch{
+   const range=document.createRange(),selection=window.getSelection()
+   range.selectNodeContents(code)
+   selection.removeAllRanges()
+   selection.addRange(range)
+   hint.textContent='请长按上方反馈码复制。'
+  }
+ }
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  if(!draft.kind||draft.pending||draft.done)return
+  draft.pending=true
+  draft.failed=false
+  render()
+  let timer
+  try{
+   if(!draft.nonce)draft.nonce=reportNonce()
+   persist()
+   const timeout=new Promise(resolve=>{timer=setTimeout(()=>resolve(null),25000)})
+   const result=await Promise.race([window.sendExamFeedback(payload()),timeout])
+   if(result?.ok===true&&result.status>=200&&result.status<300){
+    draft.done=true
+    draft.note=draft.nonce=draft.kind=''
+    persist()
+   }else draft.failed=result?.status||true
+  }catch{draft.failed=true}
+  finally{
+   clearTimeout(timer)
+   draft.pending=false
+   if(draft.failed)persist()
+   repaintReport(draft)
+  }
+ }
+ repaintReport=changed=>{if(changed===draft)render()}
+ render()
+ info.showModal()
+ info.scrollTop=0
+}
 function help(){
  info.innerHTML=`<div class="sectionbar"><h2>乘车指南</h2>${button('关闭'+icon('close',16),'close')}</div>
  <h3>如何闯关？</h3><p>文化课可按单元、知识点或关键词选关，也可顺序闯关。单选选一项，多选选两项，排序按顺序逐个点击，再点可取消。填空请按题目要求输入。</p>
@@ -301,7 +441,7 @@ document.addEventListener('click',e=>{
  if(!b||b.disabled)return
  const [a,v]=b.dataset.act.split(':')
 
- const actions={practice,group:id=>{wrongSubject=id;wrong()},resetTopics,swap,home:()=>lobby(),wrong:()=>{if(!b.classList.contains('back'))wrongSubject='';wrong()},awards,route,start,help,close:()=>info.close(),filter:n=>{filter=+n;lobby(false)},pick:n=>choose(+n),advance,retry,resume}
+ const actions={report:reportQuestion,practice,group:id=>{wrongSubject=id;wrong()},resetTopics,swap,home:()=>lobby(),wrong:()=>{if(!b.classList.contains('back'))wrongSubject='';wrong()},awards,route,start,help,close:()=>info.close(),filter:n=>{filter=+n;lobby(false)},pick:n=>choose(+n),advance,retry,resume}
  actions[a](v)
 })
 function openIndex(){

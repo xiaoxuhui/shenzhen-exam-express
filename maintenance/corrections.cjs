@@ -78,9 +78,9 @@ function stage(courses, rows, preview) {
     try {
       fields(row, ['issue', 'qid', 'variant', 'before', 'changes', 'reason', 'author', 'review'])
       const {issue, qid, variant, before, changes, reason, author, review} = row
-      ensure(Number.isSafeInteger(issue) && issue > 0, '缺少有效的 Issue 编号')
+      ensure(Number.isSafeInteger(issue) && issue > 0, '缺少有效的反馈记录编号')
       const key = [issue, qid, variant].join('/')
-      ensure(!seen.has(key), '同一 Issue 重复更正同一道题')
+      ensure(!seen.has(key), '同一反馈记录重复更正同一道题')
       seen.add(key)
       plain(reason)
       const writer = agent(author)
@@ -145,4 +145,3 @@ if (require.main === module) {
     process.exitCode = 1
   }
 }
-

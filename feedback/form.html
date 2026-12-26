@@ -87,7 +87,7 @@ noscript{display:block;padding:20px}
   <textarea id="note" maxlength="120" rows="2" placeholder="比如，第二步计算时漏了负号。" aria-describedby="warning privacy"></textarea>
   <p id="warning">请勿填写姓名、学校、班级、联系方式等个人信息。</p>
  </fieldset>
- <p id="privacy">题号、版本、问题类别和反馈次数会公开汇总。补充说明仅供维护人员查看。不会上传答题记录。</p>
+ <p id="privacy">反馈仅保存在游戏服务器上，供维护时核查。不会上传答题记录。</p>
  <button type="submit">提交反馈</button>
  <p id="status" role="alert"></p>
 </form>
@@ -131,7 +131,7 @@ form.onsubmit=async e=>{
   if(!lastReport||kind!==lastReport.kind||text!==lastReport.note){
    lastReport={qid,variant:Number(v),release,kind,note:text,nonce:crypto.randomUUID()}
   }
-  const res=await fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(lastReport),credentials:'omit',redirect:'error',signal:controller.signal})
+  const res=await fetch('/pengcheng/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(lastReport),credentials:'omit',redirect:'error',signal:controller.signal})
   if(res.ok&&(await res.json()).ok===true){
    form.reset()
    form.hidden=true

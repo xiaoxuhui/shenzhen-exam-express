@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.xiaoxuhui.examexpress">
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="鹏城闯关号"
         android:icon="@mipmap/ic_launcher"

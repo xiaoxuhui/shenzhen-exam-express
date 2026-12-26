@@ -12,10 +12,15 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 import java.io.IOException;
+import java.util.Collections;
 
 public final class MainActivity extends Activity {
     // Keep this origin stable across updates so the game can still read its save.
     private static final String ENTRY = "https://appassets.androidplatform.net/assets/index.html";
+    private static final String REPORT = "https://38.47.238.74/pengcheng/api/report";
+    private static final String POLICY = "default-src 'none'; script-src 'unsafe-inline'; "
+            + "style-src 'unsafe-inline'; img-src data:; media-src data:; form-action 'none'; "
+            + "base-uri 'none'; connect-src " + REPORT;
     private WebView game;
 
     @Override
@@ -28,20 +33,28 @@ public final class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
-        settings.setBlockNetworkLoads(true);
+        // The bundled document can only connect to the report endpoint.
+        settings.setBlockNetworkLoads(false);
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         game.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                if (ENTRY.equals(request.getUrl().toString())) {
+                String url = request.getUrl().toString();
+                if (request.isForMainFrame() && ENTRY.equals(url) && "GET".equals(request.getMethod())) {
                     try {
-                        return new WebResourceResponse("text/html", "UTF-8", getAssets().open("index.html"));
+                        return new WebResourceResponse("text/html", "UTF-8", 200, "OK",
+                                Collections.singletonMap("Content-Security-Policy", POLICY),
+                                getAssets().open("index.html"));
                     } catch (IOException missingAsset) {
                         runOnUiThread(() -> Toast.makeText(MainActivity.this,
                                 "无法读取题库，请重新安装应用。", Toast.LENGTH_LONG).show());
                     }
                 }
-                return new WebResourceResponse("text/plain", "UTF-8", null);
+                if (!request.isForMainFrame() && REPORT.equals(url)
+                        && ("OPTIONS".equals(request.getMethod()) || "POST".equals(request.getMethod()))) {
+                    return null;
+                }
+                return new WebResourceResponse("text/plain", "UTF-8", 403, "Forbidden", null, null);
             }
 
             @Override
@@ -49,9 +62,7 @@ public final class MainActivity extends Activity {
                 Uri uri = request.getUrl();
                 if (ENTRY.equals(uri.toString())) return false;
                 if (request.isForMainFrame() && "https".equals(uri.getScheme())
-                        && ("szeb.sz.gov.cn".equals(uri.getEncodedAuthority())
-                            || ("pengcheng-express.xiaoxuhui84.chatgpt.site".equals(uri.getEncodedAuthority())
-                                && "/feedback".equals(uri.getEncodedPath()) && uri.getQuery() == null))) {
+                        && "szeb.sz.gov.cn".equals(uri.getEncodedAuthority())) {
                     try {
                         startActivity(new Intent(Intent.ACTION_VIEW, uri));
                     } catch (ActivityNotFoundException unavailable) {

@@ -60,6 +60,9 @@ test('默认 CLI 是离线预览，无效输入只给通用错误', () => {
   const cli = (input, ...args) => spawnSync(process.execPath, ['maintenance/triage.cjs', ...args], {
     encoding: 'utf8', input, env: { PATH: '' }, windowsHide: true
   })
+  const disabled = cli(JSON.stringify([base]),'--apply')
+  assert.notEqual(disabled.status,0)
+  assert.match(disabled.stderr,/反馈仅存服务器/)
   const result = cli(JSON.stringify([base, { ...base, count: 5 }, { qid: 'SECRET' }]))
   assert.equal(result.status, 0, result.stderr)
   const preview = JSON.parse(result.stdout)

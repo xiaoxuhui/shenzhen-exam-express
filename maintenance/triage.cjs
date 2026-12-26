@@ -1,8 +1,6 @@
 'use strict'
 
 const fs = require('node:fs')
-const path = require('node:path')
-const { spawnSync } = require('node:child_process')
 const { setTimeout: delay } = require('node:timers/promises')
 const { catalog } = require('../expansion/catalog.cjs')
 
@@ -155,29 +153,6 @@ async function sync(entries, request, pause = delay) {
   return { actions, writes }
 }
 
-function github() {
-  const git = spawnSync('git', ['-c', 'credential.helper=', '-c', 'credential.helper=wincred', 'credential', 'fill'], {
-    input: 'protocol=https\nhost=github.com\n\n', encoding: 'utf8', windowsHide: true, timeout: 15000,
-    env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_ASKPASS: '', SSH_ASKPASS: '' }
-  })
-  const token = git.status === 0 && /^password=([^\r\n]+)$/m.exec(git.stdout)?.[1]
-  check(token, '无法从 Windows 凭据管理器取得 GitHub 凭据')
-  return async (method, route, payload) => {
-    const result = await fetch('https://api.github.com' + route, {
-      method, redirect: 'error', signal: AbortSignal.timeout(20000),
-      headers: {
-        Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json',
-        'Content-Type': 'application/json', 'User-Agent': 'shenzhen-exam-feedback'
-      },
-      body: payload && JSON.stringify(payload)
-    })
-    check(result.ok, 'GitHub ' + method + ' 失败，HTTP ' + result.status)
-    const data = await result.json()
-    if (Array.isArray(data)) data.hasNext = /rel="next"/.test(result.headers.get('link') || '')
-    return data
-  }
-}
-
 async function main(args) {
   let apply = false
   let input
@@ -188,6 +163,7 @@ async function main(args) {
     else if (arg !== '--dry-run') throw new TriageError('参数错误，请检查 --apply 或 --input')
     else check(!apply && !args.includes('--apply'), '不能同时指定 --dry-run 和 --apply')
   }
+  check(!apply, "反馈仅存服务器，不再写入 GitHub")
   let rows
   try {
     rows = JSON.parse(fs.readFileSync(input || 0, 'utf8').replace(/^\uFEFF/, ''))
@@ -197,15 +173,6 @@ async function main(args) {
   const { entries, rejected } = aggregate(rows)
   let report = { mode: apply ? 'apply' : 'dry-run', rejected, writes: 0 }
   if (!apply) report.actions = entries.map(entry => ({ ...entry, ...render(entry) }))
-  else if (entries.length) {
-    const dir = path.resolve('.check')
-    fs.mkdirSync(dir, { recursive: true })
-    const lock = path.join(dir, 'triage.lock')
-    try { fs.writeFileSync(lock, String(process.pid), { flag: 'wx' }) }
-    catch { throw new TriageError('未取得 .check/triage.lock，请检查是否已有同步任务') }
-    try { Object.assign(report, await sync(entries, github())) }
-    finally { fs.unlinkSync(lock) }
-  } else report.actions = []
   console.log(JSON.stringify(report, null, 2))
 }
 

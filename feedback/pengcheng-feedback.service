@@ -1,0 +1,29 @@
+[Unit]
+Description=Pengcheng private exercise feedback
+After=network.target
+
+[Service]
+Type=simple
+User=pengcheng-feedback
+DynamicUser=yes
+StateDirectory=pengcheng-feedback
+StateDirectoryMode=0700
+WorkingDirectory=/opt/pengcheng-feedback
+ExecStart=/usr/bin/python3 -IB /opt/pengcheng-feedback/inbox.py serve
+UMask=0077
+Restart=on-failure
+RestartSec=3s
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+PrivateDevices=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+CapabilityBoundingSet=
+MemoryMax=100M
+
+[Install]
+WantedBy=multi-user.target

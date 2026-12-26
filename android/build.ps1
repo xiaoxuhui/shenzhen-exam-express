@@ -12,7 +12,7 @@ $tools = Join-Path $Sdk 'build-tools/34.0.0'
 $platform = Join-Path $Sdk 'platforms/android-34/android.jar'
 $java = Join-Path $Jdk 'bin/java.exe'
 $signer = Join-Path $tools 'lib/apksigner.jar'
-$versionCode = 4
+$versionCode = 5
 
 function Invoke-BuildTool($program) {
     & $program @args
@@ -78,7 +78,8 @@ try {
     $metadata = Invoke-BuildTool "$tools/aapt2.exe" dump badging "$work/signed.apk"
     $metadata | Select-Object -First 8
     if (!$metadata[0].Contains("name='com.xiaoxuhui.examexpress' versionCode='$versionCode' versionName='$version'") `
-            -or $metadata -notcontains "sdkVersion:'24'" -or ($metadata -match '^uses-permission')) {
+            -or $metadata -notcontains "sdkVersion:'24'" `
+            -or (($metadata -match '^uses-permission') -join ',') -cne "uses-permission: name='android.permission.INTERNET'") {
         throw 'APK manifest validation failed'
     }
     $archive = [IO.Compression.ZipFile]::OpenRead((Resolve-Path "$work/signed.apk").Path)

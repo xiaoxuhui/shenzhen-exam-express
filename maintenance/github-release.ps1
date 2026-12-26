@@ -80,7 +80,8 @@ try {
         !($cert -match "^Signer #1 certificate SHA-256 digest: $pin$")) { throw 'APK signature mismatch' }
     $manifest = & "$tools\aapt2.exe" dump badging $apk
     if ($LASTEXITCODE -or !$manifest[0].StartsWith("package: name='com.xiaoxuhui.examexpress' ") -or
-        !$manifest[0].Contains(" versionName='$version' ") -or ($manifest -match '^uses-permission')) {
+        !$manifest[0].Contains(" versionName='$version' ") -or
+        (($manifest -match '^uses-permission') -join ',') -cne "uses-permission: name='android.permission.INTERNET'") {
         throw 'Unexpected APK version, package or permissions'
     }
     $zip = [IO.Compression.ZipFile]::OpenRead($apk)
@@ -116,7 +117,7 @@ try {
     if ($found.Count -gt 1) { throw 'Ambiguous releases for this tag' }
     $release = $found[0]
     $title = "鹏城闯关号 $tag"
-    $summary = if ($version -eq '1.3.0') { '新增题目反馈，答题和听力仍可离线使用。' } else { '根据核实后的反馈修订复习内容。' }
+    $summary = if ($version -eq '1.3.1') { '反馈表单移到游戏内，联网提交到游戏服务器，失败可保留草稿重试。新增联网权限，答题和听力仍可离线使用。' } else { '根据核实后的反馈修订复习内容。' }
     $notes = "$summary 适用于安卓手机和平板。`n`n$filename`n`nSHA-256 $digest"
     if (!$Publish) {
         [pscustomobject]@{Tag=$tag; SHA256=$digest; VerifiedAccount=$owner; RefsReady=$ready; ExistingReleases=$found.Count; Mode='ReadOnly'}
