@@ -1,0 +1,52 @@
+[
+  {
+    "track": 1,
+    "text": "Attention, students. We planned to meet at the bookshop, but it's closed today. Please meet at the ticket office instead.",
+    "sha256": "9859db304c95fbee61b0bb1c7306c7ed54abc467a1709b34b6450dd9ad383a56"
+  },
+  {
+    "track": 2,
+    "text": "Our train leaves at nine thirty tomorrow morning. Please get to the station at least fifteen minutes before it leaves.",
+    "sha256": "fe2ac82664277cda09ebf9773c0b7aad79cb3f7f4e2a9fbfe90f47e5012cce25"
+  },
+  {
+    "track": 3,
+    "text": "Excuse me. Is it OK if I sit here?",
+    "sha256": "f542bd93f1c93a8a20bb403a4d59255b2410b01bea4fb9a23a9cc362bc5f79ac"
+  },
+  {
+    "track": 4,
+    "text": "I'll take my camera, and we can get a map at the gate. Could you bring a notebook for the interview? Oh, and don't forget to bring a bottle of water.",
+    "sha256": "ef0de6487d1436df9058e7b45625bb7e732c9dde302a269a9c01e4716b1d24e9"
+  },
+  {
+    "track": 5,
+    "text": "I want to take a photo of the train. Before I do that, I'll ask the driver two questions. As soon as I have the photo, I'll send it to the editor.",
+    "sha256": "056d43d30f0637705ba08e5221053ab04a69337f94ecdf6e00507d593904dc4c"
+  },
+  {
+    "track": 6,
+    "text": "Thanks for sending us twelve stories about your pets. We'll put five of them on our website and read out three of those five on the radio this Friday.",
+    "sha256": "2bcf98a2cd65a6a359d851c8e7d5d934f022595dc85ae359bd8415e119b3fe28"
+  },
+  {
+    "track": 7,
+    "text": "It was warm and sunny, so we started the interview in the garden. Then the school band began to play nearby. I could hardly hear our guest over the drums. We went inside to finish the interview.",
+    "sha256": "52795c3268e7ead6c33a21e4fa9bf98621e9b55aac12a6389d6e38a132ebd07f"
+  },
+  {
+    "track": 8,
+    "text": "The studio is right next to the art room. From the school gate, walk past the library and cross the little bridge over the pond. Turn left when you reach the art room. The studio is the next door on your right.",
+    "sha256": "1c81169a987ca51ddfafd7b4b460e022ee0a26afb7a651149fd88c3f424420c9"
+  },
+  {
+    "track": 9,
+    "text": "I usually read the weather report at lunchtime, but our basketball match starts at noon tomorrow. Could you do the report in my place, just for tomorrow? I'll send you the notes tonight.",
+    "sha256": "ef70b2425778c9eb4dab81f25731109955f10082d01cbb9fa6709f802d85639e"
+  },
+  {
+    "track": 10,
+    "text": "For our next show, tell us about an unusual sound in your neighbourhood. Say what it sounded like and where you heard it. Start with your first name only. There's no need for a photo. Please send your voice message by Thursday evening.",
+    "sha256": "f37b36c1c2ce20d701629ffa3d34aac590c14678cbc3ca354b3a37f09671eafc"
+  }
+]

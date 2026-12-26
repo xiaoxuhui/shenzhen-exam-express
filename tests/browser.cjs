@@ -14,8 +14,9 @@ fs.mkdirSync('.check',{recursive:true})
  await btn('filter:2').click();a.equal(await p.locator('.card').count(),3)
  await btn('filter:1').click();a.equal(await p.locator('.card').count(),8)
  await btn('help').click();await p.keyboard.press('Escape')
- await btn('route:chinese').click()
+ await btn('route:pe').click()
  a.equal(await p.locator('.stop:disabled').count(),5)
+ await btn('home').click();await btn('route:chinese').click()
  await btn('start:chinese-0').click()
  a.ok(await p.locator('#submit').isDisabled())
  await btn('pick:1').click();await p.locator('#submit').click()
@@ -56,7 +57,7 @@ fs.mkdirSync('.check',{recursive:true})
   fits()
   for(const c of courses){
    click('route:'+c.id);fits()
-   for(let i=0;i<6;i++){
+   for(let i=0;i<c.levels.length;i++){
     if(!i)click('start:'+c.id+'-0')
     for(const q of c.levels[i].qs){
      const [t,prompt,items]=q
@@ -75,16 +76,16 @@ fs.mkdirSync('.check',{recursive:true})
      fits();click('advance');count++
     }
     if(!document.querySelector('.finish'))throw Error('结算失败')
-    if(i<5)click('start:'+c.id+'-'+(i+1))
+    if(i<c.levels.length-1)click('start:'+c.id+'-'+(i+1))
    }
    click('home')
   }
   click('awards')
   return [count,total(),won(),document.querySelectorAll('.badge:not(.dim)').length]
  })
- a.deepEqual(result,[330,198,66,11])
- await p.reload();a.equal(await p.locator('.score').innerText(),'198')
+ a.deepEqual(result,[1380,828,276,11])
+ await p.reload();a.equal(await p.locator('.score').innerText(),'828')
  a.deepEqual(errors,[])
- console.log('PASS all DOM interactions: 330 questions, 198 stars, 66 clears, 11 badges, 360px no overflow, reload, 0 page errors')
+ console.log('PASS all DOM interactions: 1380 questions, 828 stars, 276 clears, 11 badges, 360px no overflow, reload, 0 page errors')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
