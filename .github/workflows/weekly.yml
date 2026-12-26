@@ -1,0 +1,74 @@
+name: Pengcheng maintenance
+on:
+  workflow_dispatch:
+  push:
+    branches: ['pc-queue/**']
+permissions:
+  contents: write
+concurrency:
+  group: pengcheng-maintenance
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Verify request and baseline
+        id: request
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            test "$GITHUB_REF" = refs/heads/main
+            mode=verify
+          else
+            test "$(git diff --name-only HEAD^ HEAD)" = "pc-request.json"
+            test "$(git ls-tree HEAD pc-request.json | cut -d' ' -f1)" = 100644
+            test "$(stat -c%s pc-request.json)" -lt 131072
+            test "$(git rev-parse HEAD^)" = "$(git ls-remote origin refs/heads/main | cut -f1)"
+            mode="$(node -p "require('./pc-request.json').mode")"
+            case "$mode" in
+              verify) test "$(node -p "require('./pc-request.json').base")" = "$(node -p "require('./package.json').version")" ;;
+              release) node maintenance/batch.cjs pc-request.json ;;
+              *) exit 1 ;;
+            esac
+          fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+      - name: Rebuild and run regression tests
+        run: |
+          node maintenance/corrections.cjs check
+          npm run build
+          npm test
+          python3 -B feedback/test_inbox.py
+          node feedback/catalog.cjs
+      - name: Browser, touch, audio and feedback tests
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pc-browser" --no-audit --no-fund --ignore-scripts playwright@1.62.1
+          export NODE_PATH="$RUNNER_TEMP/pc-browser/node_modules"
+          "$RUNNER_TEMP/pc-browser/node_modules/.bin/playwright" install --with-deps chromium
+          npm run test:browser
+      - name: Prepare Android SDK
+        run: |
+          if [[ ! -x "$ANDROID_HOME/build-tools/34.0.0/aapt2" || ! -f "$ANDROID_HOME/platforms/android-34/android.jar" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-34' 'build-tools;34.0.0'
+          fi
+      - name: Sign APK and verify original certificate, permissions and assets
+        env:
+          PC_EXAM_STORE: ${{ secrets.PC_EXAM_STORE }}
+          PC_EXAM_PASSWORD: ${{ secrets.PC_EXAM_PASSWORD }}
+        run: bash maintenance/sign-ci.sh
+      - name: Verify release tree and publish only reviewed batches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ steps.request.outputs.mode }}
+        run: bash maintenance/release-ci.sh
